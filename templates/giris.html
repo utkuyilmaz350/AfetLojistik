@@ -1,0 +1,6 @@
+{% extends 'temel.html' %}{% block baslik %}Giriş{% endblock %}
+{% block icerik %}<section class="kart dar"><h1>Giriş yap</h1>
+<form method="post" class="dikey"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Kullanıcı adı<input name="kullanici" required autofocus autocomplete="username"></label>
+<label>Parola<input name="parola" type="password" required autocomplete="current-password"></label>
+<button>Giriş yap</button></form></section>{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'temel.html' %}{% block baslik %}Yeni talep{% endblock %}
+{% block icerik %}<h1>Yeni talep</h1><form method="post" class="kart dikey"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="alanlar"><label>Bölge<select name="bolge">{% for b in bolgeler %}<option value="{{ b.bolge_id }}" {% if request.form.bolge == b.bolge_id|string %}selected{% endif %}>{{ b.il }}, {{ b.ad }}</option>{% endfor %}</select></label>
+<label>Aciliyet (5 en acil)<select name="aciliyet">{% for n in [5,4,3,2,1] %}<option {% if request.form.get('aciliyet','3') == n|string %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label></div>
+<label>Açıklama<input name="aciklama" maxlength="200" value="{{ request.form.aciklama }}"></label>
+<fieldset><legend>İhtiyaç miktarları</legend><div class="alanlar">{% for m in malzemeler %}<label>{{ m.ad }} ({{ m.birim }})<input type="number" min="0" max="1000000" name="miktar_{{ m.malzeme_id }}" value="{{ request.form['miktar_' ~ m.malzeme_id] }}"></label>{% endfor %}</div></fieldset>
+<button>Talebi oluştur</button></form>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'temel.html' %}{% block baslik %}Stok{% endblock %}
+{% block icerik %}<h1>Stok</h1>
+<div class="kaydir"><table><thead><tr><th>Malzeme</th>{% for d in depolar %}<th>{{ d.ad }}</th>{% endfor %}<th>Toplam</th><th>Kritik seviye</th></tr></thead><tbody>
+{% for m in malzemeler %}{% set ns = namespace(t=0) %}<tr><td>{{ m.ad }}<small>{{ m.birim }}</small></td>{% for d in depolar %}{% set n = stok.get((m.malzeme_id, d.depo_id), 0) %}{% set ns.t = ns.t + n %}<td>{{ n|sayi }}</td>{% endfor %}<td><strong>{{ ns.t|sayi }}</strong>{% if ns.t < m.kritik_seviye %} <span class="durum gecikti">Kritik</span>{% endif %}</td><td>{{ m.kritik_seviye|sayi }}</td></tr>{% endfor %}</tbody></table></div>
+<section><h2>Stok girişi</h2><form method="post" class="kart alanlar"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Depo<select name="depo">{% for d in depolar %}<option value="{{ d.depo_id }}">{{ d.ad }}</option>{% endfor %}</select></label>
+<label>Malzeme<select name="malzeme">{% for m in malzemeler %}<option value="{{ m.malzeme_id }}">{{ m.ad }}</option>{% endfor %}</select></label>
+<label>Miktar<input type="number" name="miktar" min="1" max="1000000" required></label><button>Stoğa ekle</button></form></section>
+<section><h2>Son hareketler</h2><div class="kaydir"><table><thead><tr><th>Zaman</th><th>Depo</th><th>Malzeme</th><th>Değişim</th><th>Neden</th><th>Kullanıcı</th></tr></thead><tbody>
+{% for h in hareketler %}<tr><td>{{ h.zaman|zaman }}</td><td>{{ h.depo }}</td><td>{{ h.malzeme }}</td><td>{{ '+' if h.fark > 0 }}{{ h.fark|sayi }}</td><td>{{ h.neden }}</td><td>{{ h.kullanici }}</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

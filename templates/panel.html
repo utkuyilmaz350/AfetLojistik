@@ -1,0 +1,14 @@
+{% extends 'temel.html' %}{% import '_parca.html' as p %}{% block baslik %}Durum{% endblock %}
+{% block icerik %}<h1>Durum</h1>
+<section><h2>Malzeme bekleyen talepler</h2>
+{% if bekleyen %}<div class="kaydir"><table><thead><tr><th>Aciliyet</th><th>Bölge</th><th>Açıklama</th><th>Açılış</th><th>Teslim edilen</th></tr></thead><tbody>
+{% for t in bekleyen %}<tr><td>{{ p.aciliyet(t.aciliyet) }}</td><td><a href="{{ url_for('talep', no=t.talep_id) }}">{{ t.bolge }}</a><small>{{ t.il }}</small></td><td>{{ t.aciklama or '-' }}</td><td>{{ t.olusturma|zaman }}</td><td>%{{ t.oran|round|int }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p>Bekleyen talep yok.</p>{% endif %}</section>
+<div class="iki">
+<section><h2>Bölgelere göre teslim oranı</h2><div class="kaydir"><table><thead><tr><th>Bölge</th><th>Teslim / istenen</th><th>Oran</th></tr></thead><tbody>
+{% for b in bolgeler %}<tr><td>{{ b.bolge }}<small>{{ b.il }}</small></td><td>{{ b.teslim|sayi }} / {{ b.istenen|sayi }}</td><td>{{ p.cubuk(b.oran, b.bolge ~ ': ' ~ b.teslim ~ ' / ' ~ b.istenen) }}</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section><h2>Kritik seviyenin altındaki stok</h2>{% if kritik %}<div class="kaydir"><table><thead><tr><th>Malzeme</th><th>Mevcut</th><th>Kritik seviye</th><th>Eksik</th></tr></thead><tbody>
+{% for k in kritik %}<tr><td>{{ k.malzeme }}</td><td>{{ k.toplam|sayi }}</td><td>{{ k.kritik_seviye|sayi }}</td><td><strong>{{ (k.kritik_seviye - k.toplam)|sayi }}</strong> {{ k.birim }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p>Kritik seviyenin altında malzeme yok.</p>{% endif %}</section>
+</div>{% endblock %}

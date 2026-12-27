@@ -1,0 +1,19 @@
+{% extends 'temel.html' %}{% import '_parca.html' as p %}{% block baslik %}Talep {{ t.talep_id }}{% endblock %}
+{% block icerik %}<div class="baslik"><div><h1>{{ t.il }}, {{ t.bolge }}</h1><p>Talep {{ t.talep_id }}, {{ t.olusturma|zaman }} {{ p.durum(t.durum) }} Aciliyet {{ p.aciliyet(t.aciliyet) }}</p>{% if t.aciklama %}<p>{{ t.aciklama }}</p>{% endif %}</div>
+{% if rol == 'koordinator' and t.durum == 'acik' %}<form method="post" action="{{ url_for('talep_iptal', no=t.talep_id) }}" onsubmit="return confirm('Talep iptal edilsin mi?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ikincil">Talebi iptal et</button></form>{% endif %}</div>
+<section><h2>Malzemeler</h2><div class="kaydir"><table><thead><tr><th>Malzeme</th><th>İstenen</th><th>Yolda</th><th>Teslim</th><th>Kalan</th></tr></thead><tbody>
+{% for k in kalemler %}<tr><td>{{ k.malzeme }}</td><td>{{ k.istenen|sayi }} {{ k.birim }}</td><td>{{ k.yolda|sayi }}</td><td>{{ k.teslim|sayi }}</td><td><strong>{{ k.kalan|sayi }}</strong></td></tr>{% endfor %}</tbody></table></div></section>
+{% if rol != 'gonullu' %}
+{% if t.durum == 'acik' and kalemler|selectattr('kalan')|list %}
+<section><h2>Sevkiyat oluştur</h2><form method="post" action="{{ url_for('sevkiyat_yeni', no=t.talep_id) }}" class="kart dikey"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="alanlar">
+<label>Çıkış deposu<select name="depo">{% for d in depolar %}<option value="{{ d.depo_id }}">{{ d.ad }}</option>{% endfor %}</select></label>
+<label>Araç<select name="arac">{% for a in araclar %}<option value="{{ a.arac_id }}">{{ a.plaka }} ({{ a.kapasite_kg|sayi }} kg)</option>{% endfor %}</select></label>
+<label>Şoför<select name="sofor">{% for s in soforler %}<option value="{{ s.gonullu_id }}">{{ s.ad }} {{ s.soyad }}</option>{% endfor %}</select></label>
+<label>Çıkış zamanı<input type="datetime-local" name="cikis" value="{{ simdi }}" required></label>
+<label>Yolculuk süresi (saat)<input type="number" name="sure" min="1" max="72" value="6" required></label></div>
+<div class="kaydir"><table><thead><tr><th>Malzeme</th><th>Kalan</th>{% for d in depolar %}<th>{{ d.ad }} stoğu</th>{% endfor %}<th>Gönderilecek</th></tr></thead><tbody>
+{% for k in kalemler if k.kalan %}<tr><td>{{ k.malzeme }}</td><td>{{ k.kalan|sayi }}</td>{% for d in depolar %}<td>{{ stok.get((k.malzeme_id, d.depo_id), 0)|sayi }}</td>{% endfor %}<td><input type="number" min="0" name="miktar_{{ k.malzeme_id }}" aria-label="{{ k.malzeme }} gönderilecek miktar"></td></tr>{% endfor %}</tbody></table></div>
+<button>Sevkiyatı oluştur</button></form></section>{% endif %}
+{% if sevkiyatlar %}<section><h2>Bu talebin sevkiyatları</h2>{{ p.sevkiyat_tablo(sevkiyatlar, rol, csrf) }}</section>{% endif %}
+{% endif %}{% endblock %}

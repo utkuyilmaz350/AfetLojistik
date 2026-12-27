@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block baslik %}{% endblock %} | AfetLojistik</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+</head>
+<body>
+<header class="ust">
+  <a class="marka" href="{{ url_for('panel') }}">AfetLojistik</a>
+  {% if rol %}
+  <nav aria-label="Ana menü">
+    {% set menu = [('panel','Durum'),('talepler','Talepler')] + ([('sevkiyatlar','Sevkiyatlar'),('stok','Stok'),('gonulluler','Gönüllüler')] if rol != 'gonullu' else []) %}
+    {% for uc, ad in menu %}<a href="{{ url_for(uc) }}" {% if request.endpoint == uc %}aria-current="page"{% endif %}>{{ ad }}</a>{% endfor %}
+  </nav>
+  <form method="post" action="{{ url_for('cikis') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><span>{{ rol_adi }}</span><button class="duz">Çıkış</button></form>
+  {% endif %}
+</header>
+<main>
+  {% for tur, m in get_flashed_messages(with_categories=true) %}<p class="mesaj {{ tur }}" role="{{ 'alert' if tur == 'hata' else 'status' }}">{{ m }}</p>{% endfor %}
+  {% block icerik %}{% endblock %}
+</main>
+</body>
+</html>

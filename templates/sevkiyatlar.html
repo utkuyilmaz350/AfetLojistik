@@ -1,0 +1,2 @@
+{% extends 'temel.html' %}{% import '_parca.html' as p %}{% block baslik %}Sevkiyatlar{% endblock %}
+{% block icerik %}<h1>Sevkiyatlar</h1>{{ p.sevkiyat_tablo(sevkiyatlar, rol, csrf) }}<p>Yeni sevkiyat, ilgili talebin sayfasından oluşturulur.</p>{% endblock %}

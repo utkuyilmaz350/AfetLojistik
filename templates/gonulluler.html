@@ -1,0 +1,8 @@
+{% extends 'temel.html' %}{% block baslik %}Gönüllüler{% endblock %}
+{% block icerik %}<h1>Gönüllüler</h1>{% if rol == 'depo' %}<p>T.C. ve telefon numaraları rolünüz için maskelidir.</p>{% endif %}
+<div class="kaydir"><table><thead><tr><th>Ad soyad</th><th>Görev</th><th>T.C. no</th><th>Telefon</th></tr></thead><tbody>
+{% for g in gonulluler %}<tr><td>{{ g.ad }} {{ g.soyad }}</td><td>{{ {'sofor':'Şoför','depo':'Depo','saha':'Saha'}[g.gorev] }}</td><td>{{ g.tc_no }}</td><td>{{ g.telefon }}</td></tr>{% endfor %}</tbody></table></div>
+{% if rol == 'koordinator' %}<section><h2>Gönüllü ekle</h2><form method="post" class="kart alanlar"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Ad<input name="ad" required></label><label>Soyad<input name="soyad" required></label>
+<label>T.C. no<input name="tc_no" inputmode="numeric" required></label><label>Telefon<input name="telefon" inputmode="tel" placeholder="05XXXXXXXXX" required></label>
+<label>Görev<select name="gorev"><option value="saha">Saha</option><option value="depo">Depo</option><option value="sofor">Şoför</option></select></label><button>Gönüllüyü ekle</button></form></section>{% endif %}{% endblock %}

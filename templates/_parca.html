@@ -1,0 +1,14 @@
+{% macro durum(d) %}{% set ad = {'acik':'Açık','tamamlandi':'Tamamlandı','iptal':'İptal','planlandi':'Planlandı','yolda':'Yolda','teslim':'Teslim edildi','gecikti':'Gecikti'} %}<span class="durum {{ d }}">{{ ad[d] }}</span>{% endmacro %}
+{% macro aciliyet(n) %}<span class="acil a{{ n }}" title="5 en acil">{{ n }}<small>/5</small></span>{% endmacro %}
+{% macro cubuk(oran, ipucu) %}<div class="olcek" title="{{ ipucu }}"><div class="cubuk"><i style="width:{{ oran }}%"></i></div><b>%{{ oran|round|int }}</b></div>{% endmacro %}
+{% macro sevkiyat_tablo(liste, rol, csrf) %}
+<div class="kaydir"><table>
+<thead><tr><th>No</th><th>Güzergâh</th><th>Yük</th><th>Araç ve şoför</th><th>Çıkış</th><th>Tahmini varış</th><th>Durum</th><th></th></tr></thead>
+<tbody>{% for s in liste %}<tr>
+<td>{{ s.sevkiyat_id }}</td><td>{{ s.depo }}<small>{{ s.il }}, {{ s.bolge }}</small></td><td>{{ s.icerik }}<small>{{ s.agirlik_kg|sayi }} kg</small></td>
+<td>{{ s.plaka }}<small>{{ s.sofor }}</small></td><td>{{ s.cikis|zaman }}</td><td>{{ s.tahmini_varis|zaman }}</td><td>{{ durum(s.durum) }}</td>
+<td class="islem">{% if s.durum in ('yolda','gecikti','planlandi') %}
+{% if s.durum != 'planlandi' %}<form method="post" action="{{ url_for('sevkiyat_islem', no=s.sevkiyat_id, islem='teslim') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ikincil">Teslim et</button></form>{% endif %}
+{% if rol == 'koordinator' %}<form method="post" action="{{ url_for('sevkiyat_islem', no=s.sevkiyat_id, islem='iptal') }}" onsubmit="return confirm('Sevkiyat iptal edilsin mi?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="duz">İptal et</button></form>{% endif %}
+{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% endmacro %}
